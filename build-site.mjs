@@ -52,7 +52,7 @@ const breadth = (reg, cal) => { const g = S.filter((c) => (reg === "US") === (c.
   return { d: day, n: R.length, of: uni.filter((s) => (reg === "US") === (s.reg === "US")).length, adv: n((r) => r.d1 > 0), dec: n((r) => r.d1 < 0), unch: n((r) => r.d1 === 0), a50: sig(share("a50"), 3), a200: sig(share("a200"), 3), nh: n((r) => r.nh), nl: n((r) => r.nl), med: sig(median(R.map((r) => r.d1)), 3), hist }; };
 
 /* ---------- backtest inputs: one point-in-time row per stock per month-end ---------- */
-const KEYS = [...new Set([...Object.values(ITEMS).flatMap((g) => Object.keys(g)).filter((k) => !["up", "gap", "rcoc"].includes(k)), "p", "sh", "nd", "mu", "fcf", "rev", "r5", "f5", "roic", "mo", "rg", "sec", "rf", "beta", "mcl", "db", "it", "tx", "um", "uma", "oma", "ema", "om", "ebit", "ebitda", "ni", "eq", "roea", "ret", "dps", "e5", "mpe", "mevx", "qpe", "qevx", "reg", "fin"])];
+const KEYS = [...new Set([...Object.values(ITEMS).flatMap((g) => Object.keys(g)).filter((k) => !["up", "gap", "rcoc"].includes(k)), "p", "sh", "nd", "mu", "fcf", "rev", "r5", "f5", "roic", "mo", "rg", "sec", "rf", "beta", "mcl", "db", "it", "tx", "um", "uma", "oma", "ema", "om", "ebit", "ebitda", "ni", "eq", "roea", "ret", "dps", "e5", "mpe", "mevx", "mevs", "pevs", "qpe", "qevx", "reg", "fin"])];
 const fwd = (p, d, n) => { const i = idxAt(p.d, d); return i < 0 || i + n >= p.a.length ? null : sig((p.a[i + n] / p.a[i] - 1) * 100, 4); };
 const slim = (r) => KEYS.map((k) => (typeof r[k] === "number" ? sig(r[k], 4) : r[k] ?? null));
 const ends = spx.d.filter((d, i) => i + 1 < spx.d.length && spx.d[i + 1].slice(0, 7) !== d.slice(0, 7)).slice(-13), bench = spy || spx;

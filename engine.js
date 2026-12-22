@@ -79,7 +79,7 @@ export const sd = (arr) => { const a = arr.filter(ok); if (a.length < 2) return 
 /* ---------------- valuation ---------------- */
 // Editable on the page. Every default is visible there.
 export const DEFAULT_ASSUME = {
-  erp: 4.5, tg: 2.5, gCap: 25, gFloor: 0, coc: 9, wt: 50, peCap: 40, evCap: 25, // % unless stated; caps are multiples
+  erp: 4.5, tg: 2.5, gCap: 25, gFloor: 0, coc: 9, wt: 50, peCap: 40, evCap: 25, esCap: 20, // % unless stated; caps are multiples
   bull: { dg: 5, dm: 2, dr: -0.5, p: 25 }, base: { dg: 0, dm: 0, dr: 0, p: 50 }, bear: { dg: -7, dm: -3, dr: 1, p: 25 },
   risk: 1, stopVol: 2, // position-size guide: % of portfolio at risk, stop distance in monthly volatilities
 };
@@ -147,11 +147,15 @@ export function ebitdaMultiple(row, A) {
   const u = usual((row.ebitda / row.rev) * 100, row.ema), e = (u.m / 100) * row.rev, k = Math.min(mult, A.evCap);
   return e > 0 ? { ps: ((e * k - row.nd) / row.sh) * (row.mu || 1), mult: k, capped: mult > A.evCap, own, odd: u.odd } : null;
 }
-export const METHODS = { fade: "Cash-flow DCF, normal margins", xr: "Excess return on book value", ddm: "Dividend discount", pe: "Operating earnings × usual P/E", ev: "EBITDA × usual EV/EBITDA", ltm: "Simple DCF, latest cash flow" };
+export function salesMultiple(row, A) { // middle ground between the stock's own usual EV/Sales and what the market pays for similar growth and margins
+  const xs = [row.mevs, row.pevs].filter(ok); if (row.fin || !xs.length || !(row.rev > 0) || !(row.sh > 0) || !ok(row.nd)) return null;
+  const raw = mean(xs), mult = Math.min(raw, A.esCap); return { ps: ((row.rev * mult - row.nd) / row.sh) * (row.mu || 1), mult, capped: raw > A.esCap, own: true, a: row.mevs, b: row.pevs };
+}
+export const METHODS = { fade: "Cash-flow DCF, normal margins", xr: "Excess return on book value", ddm: "Dividend discount", pe: "Operating earnings × usual P/E", ev: "EBITDA × usual EV/EBITDA", evs: "Sales × EV/Sales of similar companies", ltm: "Simple DCF, latest cash flow" };
 // Picks the method that suits the business, cross-checks it against the stock's own usual multiples, and says why.
 export function fit(row, A, ov = {}) {
   const { ke, w, b, own } = rates(row, A, ov), tg = ok(ov.tg) ? ov.tg : A.tg, dg = defaultGrowth(row, A), g = ok(ov.g) ? ov.g : dg?.g ?? null, nm = normalMargin(row), m = ok(ov.m) ? ov.m : nm?.m ?? null;
-  const M = { fade: row.fin ? null : fadeDcf(row, g, m, w, tg), xr: excessReturn(row, ke, tg), ddm: dividendModel(row, ke, tg), pe: earningsMultiple(row, A), ev: ebitdaMultiple(row, A), ltm: row.fin ? null : dcf(row, g, w, tg) };
+  const M = { fade: row.fin ? null : fadeDcf(row, g, m, w, tg), xr: excessReturn(row, ke, tg), ddm: dividendModel(row, ke, tg), pe: earningsMultiple(row, A), ev: ebitdaMultiple(row, A), evs: salesMultiple(row, A), ltm: row.fin ? null : dcf(row, g, w, tg) };
   const good = (k) => ok(M[k]?.ps) && M[k].ps > 0, first = (...k) => k.find(good) || null; let main, why, cross;
   const pays = row.dps > 0 && row.ni > 0 && row.sh > 0 && ((row.dps / (row.mu || 1)) * row.sh) / row.ni >= 0.4; // a dividend model only fits companies that pay out a real share of profit
   if (row.mo) { main = null; cross = ["pe", "ev"]; }
@@ -162,14 +166,39 @@ export function fit(row, A, ov = {}) {
   else if (CYCLICAL.has(row.sec)) { main = first("fade"); why = "Profits here follow commodity prices, so the DCF uses average margins and low growth, not today's peak or trough."; cross = ["ev"]; }
   else { main = m > 0 ? first("fade") : null; why = nm?.odd ? `The DCF moves cash flow back to its five-year average margin by year 5, because today's is unusually ${row.um < row.uma ? "low, often a sign of heavy investment" : "high"}.` : "Cash flow is steady enough for a DCF."; cross = ["pe", "ev"]; }
   cross = cross.filter(good); if (main && main !== "fade" && row.sec === "Real Estate" && !cross.length) cross = ["pe"].filter(good);
-  if (!main) { cross = ["pe", "ev"].filter(good); if (cross.length) why = row.mo ? "Customer deposits, claims or loans run through this company's cash flow, so a DCF would mislead. This rests on its usual multiples." : row.sec === "Utilities" ? "It pays out little of its profit as dividends, so a dividend model does not fit. This rests on its usual multiples." : "There is no reliable normal cash flow to discount, so this rests on the stock's usual multiples alone."; }
-  if (cross.some((k) => M[k].own)) cross = cross.filter((k) => M[k].own); // the stock's own history beats a sector average
+  // Fast growers and companies without normal profits: bring in EV/Sales, and drop earnings multiples that rest on an unrepresentative average margin.
+  const free = !row.fin && !row.mo && !CYCLICAL.has(row.sec) && !["Real Estate", "Utilities"].includes(row.sec), loss = free && (!(m > 0) || row.ni < 0 || !(row.om > 0)), fast = free && !loss && ((dg?.raw ?? 0) >= 20 || row.mpe > A.peCap);
+  if ((loss || fast) && good("evs")) { cross = ["evs", ...["pe", "ev"].filter((k) => good(k) && !M[k].odd && M[k].own)]; if (loss) { main = "evs"; cross = [...(m > 0 && good("fade") ? ["fade"] : []), ...cross.slice(1)]; why = `It has no normal ${m > 0 ? "operating profit" : "profit or cash flow"} yet, so this rests mainly on sales, priced like companies with similar growth and margins.`; } else why += " It is growing fast or priced for growth, so EV/Sales is added as a check."; }
+  else if (!main) { cross = ["pe", "ev"].filter(good); if (cross.length) why = row.mo ? "Customer deposits, claims or loans run through this company's cash flow, so a DCF would mislead. This rests on its usual multiples." : row.sec === "Utilities" ? "It pays out little of its profit as dividends, so a dividend model does not fit. This rests on its usual multiples." : "There is no reliable normal cash flow to discount, so this rests on the stock's usual multiples alone."; }
+  if (cross.some((k) => M[k].own)) cross = cross.filter((k) => M[k].own || k === "fade"); // the stock's own history beats a sector average
   let iv = null, used = [], mid = false;
   if (ov.meth && ov.meth !== "auto") { if (good(ov.meth)) { iv = M[ov.meth].ps; used = [ov.meth]; } why = "You chose this method."; main = ov.meth; }
   else { const c = mean(cross.map((k) => M[k].ps)), p = main ? M[main].ps : null; used = [main, ...cross].filter(Boolean); iv = p != null && c != null ? p * (A.wt / 100) + c * (1 - A.wt / 100) : p ?? c;
     const all = used.map((k) => M[k].ps); if (all.length > 2 && (Math.max(...all) - Math.min(...all)) / iv >= 0.7) { iv = median(all); mid = true; } }
   const v = used.map((k) => M[k].ps), lo = v.length ? Math.min(...v) : null, hi = v.length ? Math.max(...v) : null, sp = v.length > 1 ? (hi - lo) / iv : null;
-  return { iv, lo, hi, mid, main, cross, used, why: iv == null ? "None of the methods has enough reported data, or all give a value below zero." : why, M, ke, w, b, own, tg, g, dg, m, nm, agree: iv == null ? null : sp == null ? "Single method" : sp < 0.3 ? "Close" : sp < 0.7 ? "Moderate" : "Wide" };
+  // Does any of this suit the company? Plain reasons, shown on the page.
+  const bad = [], care = [], up = iv != null && ok(row.p) ? (iv / row.p - 1) * 100 : null, rapid = dg && !dg.cyc && !ok(ov.g) && dg.raw > A.gCap && ["fade", "ltm"].includes(main);
+  if (iv == null && ov.meth && ov.meth !== "auto") bad.push("The method you chose cannot be used for this company. Pick another, or go back to best fit.");
+  else if (iv == null) bad.push("No method works on its reported figures, usually because it is making losses, has too short a history or reports in an unusual way.");
+  else {
+    if (v.length > 1 && hi / lo > 4) bad.push(`The methods give answers ${hi / lo > 10 ? "more than ten" : (hi / lo).toFixed(0)} times apart, so no single figure is meaningful.`);
+    if (up < -75) bad.push(`The result is ${Math.abs(up).toFixed(0)}% below the price. The price rests on growth or profits that are not in its reported figures yet, which these methods cannot capture.`);
+    if (up > 150) bad.push(`The result is ${up.toFixed(0)}% above the price. A gap that large more often means past profits are a poor guide to the future than a true bargain.`);
+    if (!row.fin && row.ni < 0 && !(row.uma > 0) && !used.includes("evs")) bad.push("It has no record of steady profit or cash flow to base a value on.");
+    if (!bad.length && sp >= 0.7) care.push("The methods are far apart, so treat the value as a rough guide.");
+    if (used.length === 1 && !(ov.meth && ov.meth !== "auto")) care.push("Only one method could be used, so nothing cross-checks it.");
+    if (rapid) care.push(`Its revenue has been growing about ${dg.raw.toFixed(0)}% a year, but the model allows ${A.gCap}% at most. The value may be too low if that pace lasts.`);
+    if (used.some((k) => M[k].capped)) care.push("A multiple it usually trades on is very high, so it is held to my cap. The market has been paying for growth well beyond today's profit.");
+    if (used.includes("fade") && nm?.odd && !ok(ov.m)) care.push(`Cash flow is unusually ${row.um < row.uma ? "low" : "high"} today. The value assumes it returns to its five-year average, which may not happen.`);
+    if (used.some((k) => M[k].odd)) care.push("Profit margins are far from their average, so an average margin is used in place of today's.");
+    if (used.includes("evs")) care.push("Part of the value comes from sales. That assumes those sales will in time earn the profits similar companies make.");
+    if (row.ni < 0) care.push("It lost money over the last twelve months.");
+    if (used.some((k) => (k === "pe" || k === "ev") && !M[k].own)) care.push("Its own multiple history is too short, so a sector average is used.");
+    if (dg?.cyc) care.push("Its value depends heavily on commodity prices, which no method here forecasts.");
+  }
+  const mine = ["g", "m", "r", "tg"].some((k) => ok(ov[k])) || (ov.meth && ov.meth !== "auto"), suit = bad.length ? "Not suitable" : care.length ? "Use with care" : "Suitable";
+  const tip = !bad.length ? "" : iv != null && up < -75 ? "Better guides: EV/Sales against growth, compared with peers, and your own scenarios." : iv != null && up > 150 ? "Check first: is the business shrinking, losing a key product or carrying hidden liabilities?" : row.fin ? "Better guides: P/B and P/E against peers." : "Better guides: EV/Sales against peers, cash left and debt due, and your own scenarios.";
+  return { suit, bad, care, tip, mine, iv, lo, hi, mid, main, cross, used, why: iv == null ? "None of the methods has enough reported data, or all give a value below zero." : why, M, ke, w, b, own, tg, g, dg, m, nm, agree: iv == null ? null : sp == null ? "Single method" : sp < 0.3 ? "Close" : sp < 0.7 ? "Moderate" : "Wide" };
 }
 export function reverseDcf(row, m, r, tg) { // starting growth that makes the ten-year DCF equal today's price
   if (!ok(row.p) || !(m > 0) || !fadeDcf(row, 0, m, r, tg)) return null;
@@ -240,7 +269,8 @@ export function points(v, lo, hi, kind) {
 // Values that depend on my assumptions, added on top of the sourced row.
 export function derive(row, A, ov = {}) {
   const F = fit(row, A, ov), imp = row.fin ? null : reverseDcf(row, F.m, F.w, F.tg), own = F.dg?.raw ?? null;
-  return { F, iv: F.iv, g: F.g, up: ok(F.iv) && ok(row.p) ? (F.iv / row.p - 1) * 100 : null, imp, gap: ok(own) && ok(imp) ? own - imp : null, rcoc: ok(row.roic) ? row.roic - A.coc : null };
+  const use = F.suit !== "Not suitable" || F.mine; // an unsuitable value is shown for reference but does not move the signal, unless I set the inputs myself
+  return { F, use, iv: F.iv, g: F.g, up: ok(F.iv) && ok(row.p) ? (F.iv / row.p - 1) * 100 : null, imp, gap: ok(own) && ok(imp) ? own - imp : null, rcoc: ok(row.roic) ? row.roic - A.coc : null };
 }
 export function signal(row, A, R, ov) {
   const x = derive(row, A, ov), items = [], out = { x };
@@ -250,7 +280,7 @@ export function signal(row, A, R, ov) {
     for (const [k, def] of Object.entries(ITEMS[G])) {
       const c = R.items[G][k];
       if (!c || !(c.w > 0)) continue;
-      if ((row.fin && NOT_FOR_FIN.has(k)) || (row.reg !== "US" && US_ONLY.has(k))) { items.push({ G, k, na: "n/a" }); continue; }
+      if ((row.fin && NOT_FOR_FIN.has(k)) || (row.reg !== "US" && US_ONLY.has(k)) || (!x.use && (k === "up" || k === "gap"))) { items.push({ G, k, na: "n/a" }); continue; }
       need++;
       const v = k in x ? x[k] : row[k];
       const p = points(v, c.lo, c.hi, def[6]);
