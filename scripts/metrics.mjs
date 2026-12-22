@@ -12,7 +12,24 @@ const BAL = ["cash", "debt", "eq", "ta", "ca", "cl", "tl", "re", "mi", "pref"];
 export const idxAt = (d, date) => { let lo = 0, hi = d.length; while (lo < hi) { const m = (lo + hi) >> 1; if (d[m] <= date) lo = m + 1; else hi = m; } return lo - 1; };
 
 /* ---------- merge Yahoo (base) and SEC (longer history) ---------- */
+// SEC tags differ by company, so an SEC line is only trusted if it fits what Yahoo reports for the same periods.
+// A line that fails is dropped for that company: Yahoo's figure is used, and years only the SEC had become NA.
+export function vetSec(Y, X) {
+  if (!X || !Y) return X;
+  const q = (X.q || []).map((p) => ({ ...p })), a = (X.a || []).map((p) => ({ ...p })), drop = (ks) => { for (const p of [...q, ...a]) for (const k of ks) delete p[k]; };
+  const pairs = (k) => (Y.a || []).map((p) => [a.find((o) => near(o.d, p.d))?.[k], p[k]]).filter(([x, y]) => ok(x) && ok(y) && y !== 0), off = (k, tol) => { const ps = pairs(k), last = ps.at(-1); return last && Math.abs(last[0] / last[1] - 1) > tol; };
+  const yr = 4 * (median((Y.q || []).slice(-5).map((p) => p.rev)) || NaN), sr = a.at(-1)?.rev;
+  if (ok(sr) && ok(yr) && Y.q.length >= 4 && Y.q.some((p, i) => i && daysBetween(Y.q[i - 1].d, p.d) < 105) && sr / yr < 0.7) drop(["rev", "gp"]);
+  if (off("capex", 0.1)) drop(["capex", "fcf"]);
+  if (off("cash", 0.1)) drop(["cash"]);
+  q.forEach((p, i) => { // a restated year minus unrestated quarters gives a nonsense fourth quarter
+    if (!ok(p.rev)) return; const m = median(q.slice(Math.max(0, i - 3), i + 4).filter((o) => o !== p).map((o) => o.rev));
+    if (p.rev < 0 || (ok(m) && m > 0 && a.some((o) => o.d === p.d) && (p.rev < 0.4 * m || p.rev > 2.5 * m))) for (const k of FLOWS) delete p[k];
+  });
+  return { ...X, q, a };
+}
 export function mergeFin(Y, X) {
+  X = vetSec(Y, X);
   const join = (y = [], x = []) => {
     const out = (x || []).map((p) => ({ ...p }));
     for (const p of y || []) { const m = out.find((o) => near(o.d, p.d)); if (!m) out.push({ ...p }); else for (const [k, v] of Object.entries(p)) if (m[k] == null || k === "debt") m[k] = v; }
@@ -46,6 +63,7 @@ export function finAt(F, date, latest) {
   let yoyD = L.d, C = L; if (!P && a.length >= 2) { C = a.at(-1); P = a.at(-2); yoyD = C.d; }
   const bs = [...q, ...a].filter((p) => ok(p.ta) || ok(p.eq)).sort((x, y) => (x.d < y.d ? -1 : 1)); const b0 = bs.at(-1); let B = null;
   if (b0) { B = { d: b0.d }; for (const k of BAL) for (const p of bs.filter((p) => near(p.d, b0.d)).reverse()) if (ok(p[k])) { B[k] = p[k]; break; } }
+  if (B && !(ok(B.debt) && ok(B.cash))) { const f = bs.filter((p) => ok(p.debt) && ok(p.cash) && daysBetween(p.d, B.d) < 280).at(-1); if (f) { B.debt = f.debt; B.cash = f.cash; B.nd = f.d; } } // half-year reports without a debt line: use the last balance sheet that has one
   return { L, P, C, yoyD, B, a };
 }
 const cagr = (a, k, yrs) => { // annual reports only; needs a positive start and end about `yrs` years apart
@@ -85,7 +103,7 @@ function valueAt(S, price, date, latest) { // multiples from a price and what wa
   if (!ok(eps) || (ok(e2) && e2 !== 0 && (eps / e2 < 0.8 || eps / e2 > 1.25))) eps = e2; // share-class mismatch: use net income per share
   const nd = B && ok(B.debt) && ok(B.cash) ? B.debt - B.cash : null, oth = (B?.mi || 0) + (B?.pref || 0), ev = !S.st.fin && ok(nd) ? mc + c(nd + oth) : null;
   const pos = (v) => (ok(v) && v > 0 ? v : null);
-  return { z, k, sh, mc, ev, eps, nd: ok(nd) ? c(nd + oth) : null, pe: div(pm, pos(c(eps))), evs: div(ev, pos(c(L.rev))), evx: ok(ev) && ev > 0 ? div(ev, pos(c(L.ebitda))) : null, pb: div(mc, pos(c(B?.eq))), pfcf: S.st.fin ? null : div(mc, pos(c(L.fcf))) };
+  return { z, k, sh, mc, ev, eps, nd: ok(nd) ? c(nd + oth) : null, pe: div(pm, pos(c(eps))), evs: ok(ev) && ev > 0 ? div(ev, pos(c(L.rev))) : null, evx: ok(ev) && ev > 0 ? div(ev, pos(c(L.ebitda))) : null, pb: div(mc, pos(c(B?.eq))), pfcf: S.st.fin ? null : div(mc, pos(c(L.fcf))) };
 }
 const ttmDiv = (S, date) => { if (!S.mo?.div) return null; const a = addDays(date, -365); return S.mo.div.filter((x) => x[0] > a && x[0] <= date).reduce((s, x) => s + x[1], 0); };
 function multiples(S) { // month-end history, using only statements public at the time
@@ -124,7 +142,7 @@ export function rowAt(S, i, latest, ref) {
   const v = valueAt(S, c, d, latest), z = v.z;
   if (z) {
     const { L, P, C, B, a } = z, k = v.k, m = (q) => (ok(q) && ok(k) ? q * k : null);
-    Object.assign(r, { fd: L.d, per: L.per, ad: a.at(-1)?.d || null, bd: B?.d || null, sh: v.sh ?? null, mu: S.mu, nd: v.nd ?? null, pe: v.pe, evs: v.evs, evx: v.evx, pb: v.pb, pfcf: v.pfcf, eps: v.eps ?? null });
+    Object.assign(r, { fd: L.d, per: L.per, ad: a.at(-1)?.d || null, bd: B?.nd || B?.d || null, sh: v.sh ?? null, mu: S.mu, nd: v.nd ?? null, pe: v.pe, evs: v.evs, evx: v.evx, pb: v.pb, pfcf: v.pfcf, eps: v.eps ?? null });
     for (const f of ["rev", "ebit", "ebitda", "ni", "cfo", "capex", "fcf"]) r[f] = m(L[f]);
     if (st.fin) r.fcf = null;
     r.eq = m(B?.eq); r.mcl = v.mc ?? null; r.ev = v.ev ?? null; const u = S.maj && S.usd(S.maj, d); r.mc = ok(v.mc) && ok(u) ? (v.mc * u) / 1e9 : null;

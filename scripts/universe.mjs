@@ -112,7 +112,7 @@ HLN.L|Haleon|UK|Health Care|Pharmaceuticals
 TSCO.L|Tesco|UK|Consumer Staples|Food Retail
 PRU.L|Prudential plc|UK|Financials|Life & Health Insurance
 NOVN.SW|Novartis|CH|Health Care|Pharmaceuticals
-ROG.SW|Roche|CH|Health Care|Pharmaceuticals
+ROP.SW|Roche|CH|Health Care|Pharmaceuticals
 NESN.SW|Nestle|CH|Consumer Staples|Packaged Foods & Meats
 ABBN.SW|ABB|CH|Industrials|Electrical Components & Equipment
 UBSG.SW|UBS|CH|Financials|Diversified Capital Markets

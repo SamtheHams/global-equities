@@ -19,7 +19,7 @@ export function cleanBars(r, now, roundTheClock) {
   let live = false;
   if (!roundTheClock && ds.length && start && end && now < end && isoIn(start, tz) === ds.at(-1)) { by.delete(ds.pop()); live = true; } // session still open: drop the unfinished bar
   const mt = toDate(m.regularMarketTime), md = mt && isoIn(mt, tz);
-  if (!roundTheClock && !live && md && ds.length && md > ds.at(-1) && end && now >= end && num(m.regularMarketPrice) > 0) { // Yahoo sometimes posts the closing quote before the daily bar
+  if (!roundTheClock && !live && md && ds.length && md > ds.at(-1) && end && !(start && now >= start && now < end) && num(m.regularMarketPrice) > 0) { // Yahoo sometimes posts the closing quote before the daily bar
     const p = m.regularMarketPrice; by.set(md, { open: null, high: m.regularMarketDayHigh, low: m.regularMarketDayLow, close: p, adjclose: p, volume: m.regularMarketVolume }); ds.push(md);
   }
   const rows = ds.map((d) => { const q = by.get(d); return [d, sig(q.open) ?? "", sig(q.high) ?? "", sig(q.low) ?? "", sig(q.close), sig(q.adjclose) ?? sig(q.close), num(q.volume) ?? ""]; });
@@ -123,7 +123,7 @@ export async function run(yf, { scope, force, minutes, pause, now, refreshList }
         writeJson(`data/own/${f}.json`, { fetched_at: stamp, // dates and counts only: Yahoo's estimate fields in these modules are deliberately not kept
           si: num(k.shortPercentOfFloat) != null ? k.shortPercentOfFloat * 100 : null, dtc: num(k.shortRatio), sid: iso(k.dateShortInterest), ss: num(k.sharesShort), ssp: num(k.sharesShortPriorMonth),
           ibs: num(N.buyInfoShares), iss: num(N.sellInfoShares), ins: num(N.netInfoShares), ibn: num(N.buyInfoCount), isn: num(N.sellInfoCount), buyers: buy.size, sellers: sale.size,
-          inst: num(M.institutionsPercentHeld) != null ? M.institutionsPercentHeld * 100 : null, instc: b > 0 ? (a / b - 1) * 100 : null, instd: iso(I[0]?.reportDate), ned: ned[0] || null, nede: C.isEarningsDateEstimate ?? null });
+          inst: num(M.institutionsPercentHeld) != null ? M.institutionsPercentHeld * 100 : null, instc: b > 0 && a / b < 2 ? (a / b - 1) * 100 : null, instd: iso(I[0]?.reportDate), ned: ned[0] || null, nede: C.isEarningsDateEstimate ?? null });
         S.ownership[s] = { ok: true };
       }
       streak = 0; done++;

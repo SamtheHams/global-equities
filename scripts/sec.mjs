@@ -7,13 +7,14 @@ import { stocks } from "./universe.mjs";
 import { safe, sleep, readJson, writeJson, ageDays, daysBetween, retry } from "./lib.mjs";
 
 const T = {
-  gp: ["GrossProfit"], ebit: ["OperatingIncomeLoss"], da: ["DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortization"],
+  gp: ["GrossProfit"], ebit: ["OperatingIncomeLoss"], da: ["DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortization", "DepreciationAmortizationAndOther"],
   ni: ["NetIncomeLossAvailableToCommonStockholdersBasic", "NetIncomeLoss"], eps: ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted"], sh: ["WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfShareOutstandingBasicAndDiluted"],
   cfo: ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"], capex: ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"],
   int: ["InterestExpense", "InterestExpenseNonoperating"], tax: ["IncomeTaxExpenseBenefit"], pti: ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest", "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"],
   divp: ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"], buyb: ["PaymentsForRepurchaseOfCommonStock"], iss: ["ProceedsFromIssuanceOfCommonStock"],
   cogs: ["CostOfRevenue", "CostOfGoodsAndServicesSold"],
 };
+const VER = 2; // raise this to make every stored SEC file refresh on the next run
 const REV = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet"], REVBANK = ["RevenuesNetOfInterestExpense"], REVALT = ["RevenueFromContractWithCustomerIncludingAssessedTax"];
 const I = { ta: ["Assets"], ca: ["AssetsCurrent"], cl: ["LiabilitiesCurrent"], tl: ["Liabilities"], re: ["RetainedEarningsAccumulatedDeficit"], eq: ["StockholdersEquity"], mi: ["MinorityInterest"], cash0: ["CashAndCashEquivalentsAtCarryingValue"],
   sti: ["ShortTermInvestments", "MarketableSecuritiesCurrent", "AvailableForSaleSecuritiesDebtSecuritiesCurrent"], ltd: ["LongTermDebtNoncurrent"], cpd: ["LongTermDebtCurrent", "DebtCurrent"], ltd2: ["LongTermDebt"], stb: ["CommercialPaper", "ShortTermBorrowings"] };
@@ -27,8 +28,8 @@ export function parseFacts(j, splits = []) {
     for (const f of arr) {
       if (!/^(10-K|10-Q|20-F|40-F)/.test(f.form || "") || !Number.isFinite(f.val)) continue;
       const key = (f.start || "") + "|" + f.end, o = m.get(key);
-      if (!o) m.set(key, { s: f.start, e: f.end, v: adj(k, f.val, f.filed), first: f.filed, filed: f.filed });
-      else { if (f.filed >= o.filed) { o.v = adj(k, f.val, f.filed); o.filed = f.filed; } if (f.filed < o.first) o.first = f.filed; }
+      if (!o) m.set(key, { s: f.start, e: f.end, v: adj(k, f.val, f.filed), first: f.filed, filed: f.filed, yr: !/^10-Q/.test(f.form) });
+      else { if (f.filed >= o.filed) { o.v = adj(k, f.val, f.filed); o.filed = f.filed; } if (f.filed < o.first) o.first = f.filed; if (!/^10-Q/.test(f.form)) o.yr = true; }
     }
     return m;
   };
@@ -39,7 +40,7 @@ export function parseFacts(j, splits = []) {
   const flows = (k, m) => {
     const list = [...m.values()].filter((f) => f.s).map((f) => ({ ...f, n: daysBetween(f.s, f.e) })), byEnd = new Map();
     for (const f of list) if (f.n >= 75 && f.n <= 105) { put(Q, k, f.e, f.v, f.first); byEnd.set(f.e, f.v); }
-    for (const f of list) if (f.n >= 340 && f.n <= 385) put(A, k, f.e, f.v, f.first);
+    for (const f of list) if (f.n >= 340 && f.n <= 385 && f.yr) put(A, k, f.e, f.v, f.first);
     for (const f of list) if (f.n >= 150 && f.n <= 385 && !byEnd.has(f.e)) { // quarter = year-to-date now minus year-to-date one quarter earlier
       if (k === "sh") { if (f.n >= 340) put(Q, k, f.e, f.v, f.first); continue; }
       const p = list.find((g) => Math.abs(daysBetween(g.s, f.s)) <= 3 && daysBetween(g.e, f.e) >= 75 && daysBetween(g.e, f.e) <= 105);
@@ -76,12 +77,12 @@ async function main() {
   let streak = 0;
   for (const x of stocks().filter((s) => s.cik)) {
     const f = `data/sec/${safe(x.s)}.json`;
-    if (ageDays(f) <= 6 || (Date.now() - t0) / 6e4 > 60 || streak >= 10) continue;
+    if ((ageDays(f) <= 6 && readJson(f)?.v === VER) || (Date.now() - t0) / 6e4 > 60 || streak >= 10) continue;
     try {
       const j = await retry(async () => { const r = await fetch(`https://data.sec.gov/api/xbrl/companyfacts/CIK${x.cik.padStart(10, "0")}.json`, { headers: { "User-Agent": `Personal equities dashboard ${mail}`, "Accept-Encoding": "gzip, deflate" } }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }, 2);
       const p = parseFacts(j, readJson(`data/mo/${safe(x.s)}.json`)?.spl || []);
       if (!p?.a.length) throw new Error("no usable US-GAAP facts");
-      writeJson(f, { fetched_at: new Date().toISOString(), cik: x.cik, ...p }); log.ok++; streak = 0;
+      writeJson(f, { v: VER, fetched_at: new Date().toISOString(), cik: x.cik, ...p }); log.ok++; streak = 0;
     } catch (e) { streak++; log.errors[x.s] = String(e.message || e).slice(0, 120); }
     await sleep(200); // about 3-4 requests a second at most
   }

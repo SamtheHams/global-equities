@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T17:17:45.498Z",
+ "generated_at": "2026-12-22T17:57:49.410Z",
  "scope": "all",
  "source": "Yahoo Finance via yahoo-finance2",
  "prices": {
@@ -31,7 +31,7 @@
   "^STOXX50E": {
    "rows": 543,
    "last": "2026-12-22",
-   "ccy": "EUR"
+   "ccy": null
   },
   "^FTSE": {
    "rows": 550,
@@ -54,18 +54,18 @@
    "ccy": "CHF"
   },
   "^N225": {
-   "rows": 527,
-   "last": "2026-12-21",
+   "rows": 528,
+   "last": "2026-12-22",
    "ccy": "JPY"
   },
   "^HSI": {
-   "rows": 535,
-   "last": "2026-12-21",
+   "rows": 536,
+   "last": "2026-12-22",
    "ccy": "HKD"
   },
   "^STI": {
-   "rows": 545,
-   "last": "2026-12-21",
+   "rows": 546,
+   "last": "2026-12-22",
    "ccy": "SGD"
   },
   "^TNX": {
@@ -77,67 +77,67 @@
    "rows": 546,
    "last": "2026-12-22",
    "ccy": "USD",
-   "asof": "2026-12-22T17:07:49.000Z"
+   "asof": "2026-12-22T17:47:52.000Z"
   },
   "EURUSD=X": {
    "rows": 561,
    "last": "2026-12-22",
    "ccy": "USD",
-   "asof": "2026-12-22T17:17:11.000Z"
+   "asof": "2026-12-22T17:57:07.000Z"
   },
   "JPY=X": {
    "rows": 561,
    "last": "2026-12-22",
    "ccy": "JPY",
-   "asof": "2026-12-22T17:17:49.000Z"
+   "asof": "2026-12-22T17:57:53.000Z"
   },
   "GC=F": {
    "rows": 546,
    "last": "2026-12-22",
    "ccy": "USD",
-   "asof": "2026-12-22T17:07:44.000Z"
+   "asof": "2026-12-22T17:47:52.000Z"
   },
   "BZ=F": {
    "rows": 546,
    "last": "2026-12-22",
    "ccy": "USD",
-   "asof": "2026-12-22T17:07:29.000Z"
+   "asof": "2026-12-22T17:47:43.000Z"
   },
   "CL=F": {
    "rows": 546,
    "last": "2026-12-22",
    "ccy": "USD",
-   "asof": "2026-12-22T17:07:41.000Z"
+   "asof": "2026-12-22T17:47:51.000Z"
   },
   "BTC-USD": {
    "rows": 792,
    "last": "2026-12-22",
    "ccy": "USD",
-   "asof": "2026-12-22T17:17:46.000Z"
+   "asof": "2026-12-22T17:57:53.000Z"
   },
   "GBPUSD=X": {
    "rows": 561,
    "last": "2026-12-22",
    "ccy": "USD",
-   "asof": "2026-12-22T17:17:11.000Z"
+   "asof": "2026-12-22T17:57:07.000Z"
   },
   "CHF=X": {
    "rows": 561,
    "last": "2026-12-22",
    "ccy": "CHF",
-   "asof": "2026-12-22T17:17:51.000Z"
+   "asof": "2026-12-22T17:57:56.000Z"
   },
   "HKD=X": {
    "rows": 561,
    "last": "2026-12-22",
    "ccy": "HKD",
-   "asof": "2026-12-22T17:17:47.000Z"
+   "asof": "2026-12-22T17:57:51.000Z"
   },
   "SGD=X": {
    "rows": 561,
    "last": "2026-12-22",
    "ccy": "SGD",
-   "asof": "2026-12-22T17:17:49.000Z"
+   "asof": "2026-12-22T17:57:56.000Z"
   },
   "XLK": {
    "rows": 543,
@@ -3109,8 +3109,10 @@
    "last": "2026-12-22",
    "ccy": "CHF"
   },
-  "ROG.SW": {
-   "error": "No data found, symbol may be delisted"
+  "ROP.SW": {
+   "rows": 543,
+   "last": "2026-12-22",
+   "ccy": "CHF"
   },
   "NESN.SW": {
    "rows": 543,
@@ -3171,9 +3173,16 @@
    "rows": 543,
    "last": "2026-12-22",
    "ccy": "CHF"
+  },
+  "ROG.SW": {
+   "error": "No data found, symbol may be delisted"
   }
  },
  "monthly": {
+  "ROP.SW": {
+   "rows": 71,
+   "last": "2026-11"
+  },
   "MMM": {
    "rows": 71,
    "last": "2026-11"
@@ -5544,6 +5553,11 @@
   }
  },
  "fundamentals": {
+  "ROP.SW": {
+   "annual": 4,
+   "quarterly": 3,
+   "last": "2026-06-30"
+  },
   "MMM": {
    "annual": 4,
    "quarterly": 5,
@@ -8509,6 +8523,9 @@
   }
  },
  "ownership": {
+  "ROP.SW": {
+   "ok": true
+  },
   "MMM": {
    "ok": true
   },
@@ -10289,9 +10306,9 @@
  "notes": [],
  "totals": {
   "symbols": 632,
-  "price_failures": 1,
-  "fundamentals_due": 593,
-  "fundamentals_refreshed": 592,
-  "minutes": 26.7
+  "price_failures": 0,
+  "fundamentals_due": 1,
+  "fundamentals_refreshed": 1,
+  "minutes": 3.8
  }
 }
