@@ -130,6 +130,9 @@ export const HOME_INDEX = { EZ: "^STOXX50E", UK: "^FTSE", CH: "^SSMI" };
 // Balance-sheet businesses, for which EV, EBITDA, FCF, Altman Z and ROIC are not meaningful.
 export const isFin = (sector, ind) => sector === "Financials" && /bank|insur|consumer finance|mortgage|asset management|brokerage|capital markets|multi-sector/i.test(ind) && !/insurance brokers/i.test(ind);
 
+// Customer money, claims or fund assets run through the accounts, so neither free cash flow nor book value is a fair guide.
+export const multiplesOnly = (ind) => /automobile manufacturers|managed health care|asset management/i.test(ind);
+
 export function parseCsvLine(l) { // handles quoted fields
   const out = []; let cur = "", q = false;
   for (let i = 0; i < l.length; i++) {

@@ -74,3 +74,4 @@ td:not(.l):not(.wrap),.big,.kv span:last-child,.tile,.hb>span:last-child,input[t
 @media(max-width:900px){#side{transform:translateX(-100%);width:220px}#side.open{transform:none;box-shadow:0 0 0 100vmax #000a}#shell{margin-left:0}#menu{display:block}header{flex-wrap:wrap}.jump{position:static}}
 th{white-space:normal}th,td{padding-inline:6px}#ix svg{width:60px!important}
 .brand:hover{text-decoration:none}
+.fitbox{background:var(--raise);border:1px solid var(--line);border-radius:3px;padding:8px 12px;margin-bottom:10px;font-size:13px}.fitbox ul{margin:4px 0;padding-left:18px}

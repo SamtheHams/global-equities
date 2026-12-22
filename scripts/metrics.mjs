@@ -1,6 +1,7 @@
 // Turns stored prices and reported statements into one row of metrics per stock, for ANY date.
 // The live table, the daily snapshot and the 12-month backtest all call rowAt(), so they share one definition.
 import { ok, smaSeries, rsiSeries, macdSeries, lastCross, pctRank, median, mean, sd } from "../site-src/engine.js";
+import { multiplesOnly } from "./universe.mjs";
 import { addDays, addMonths, daysBetween } from "./lib.mjs";
 
 const div = (a, b) => (ok(a) && ok(b) && b !== 0 ? a / b : null);
@@ -19,7 +20,8 @@ export function vetSec(Y, X) {
   const q = (X.q || []).map((p) => ({ ...p })), a = (X.a || []).map((p) => ({ ...p })), drop = (ks) => { for (const p of [...q, ...a]) for (const k of ks) delete p[k]; };
   const pairs = (k) => (Y.a || []).map((p) => [a.find((o) => near(o.d, p.d))?.[k], p[k]]).filter(([x, y]) => ok(x) && ok(y) && y !== 0), off = (k, tol) => { const ps = pairs(k), last = ps.at(-1); return last && Math.abs(last[0] / last[1] - 1) > tol; };
   const yr = 4 * (median((Y.q || []).slice(-5).map((p) => p.rev)) || NaN), sr = a.at(-1)?.rev;
-  if (ok(sr) && ok(yr) && Y.q.length >= 4 && Y.q.some((p, i) => i && daysBetween(Y.q[i - 1].d, p.d) < 105) && sr / yr < 0.7) drop(["rev", "gp"]);
+  if (ok(sr) && ok(yr) && Y.q.length >= 4 && Y.q.some((p, i) => i && daysBetween(Y.q[i - 1].d, p.d) < 105) && sr / yr < 0.7 && (pairs("rev").at(-1) ? pairs("rev").at(-1)[0] / pairs("rev").at(-1)[1] < 0.9 : true)) drop(["rev", "gp"]);
+  for (const p of [...q, ...a]) if (ok(p.da) && ok(p.rev) && p.rev > 0 && p.da > p.rev) { delete p.da; delete p.ebitda; } // filing typed in the wrong scale
   if (off("capex", 0.1)) drop(["capex", "fcf"]);
   if (off("cash", 0.1)) drop(["cash"]);
   q.forEach((p, i) => { // a restated year minus unrestated quarters gives a nonsense fourth quarter
@@ -101,7 +103,8 @@ function valueAt(S, price, date, latest) { // multiples from a price and what wa
   const pm = price / S.mu, mc = pm * sh, c = (v) => (ok(v) ? v * k : null);
   let eps = L.eps; const e2 = div(L.ni, ok(hist) && Math.abs(hist / sh - 1) < 0.25 ? hist : sh);
   if (!ok(eps) || (ok(e2) && e2 !== 0 && (eps / e2 < 0.8 || eps / e2 > 1.25))) eps = e2; // share-class mismatch: use net income per share
-  const nd = B && ok(B.debt) && ok(B.cash) ? B.debt - B.cash : null, oth = (B?.mi || 0) + (B?.pref || 0), ev = !S.st.fin && ok(nd) ? mc + c(nd + oth) : null;
+  let nd = B && ok(B.debt) && ok(B.cash) ? B.debt - B.cash : null; if (ok(nd) && c(nd) < -mc) nd = null; // client money held as cash (clearing houses)
+  const oth = (B?.mi || 0) + (B?.pref || 0), ev = !S.st.fin && ok(nd) ? mc + c(nd + oth) : null;
   const pos = (v) => (ok(v) && v > 0 ? v : null);
   return { z, k, sh, mc, ev, eps, nd: ok(nd) ? c(nd + oth) : null, pe: div(pm, pos(c(eps))), evs: ok(ev) && ev > 0 ? div(ev, pos(c(L.rev))) : null, evx: ok(ev) && ev > 0 ? div(ev, pos(c(L.ebitda))) : null, pb: div(mc, pos(c(B?.eq))), pfcf: S.st.fin ? null : div(mc, pos(c(L.fcf))) };
 }
@@ -125,7 +128,7 @@ function beta(p, i, b) { // weekly returns, up to two years, at least 50 weeks
 }
 
 export function rowAt(S, i, latest, ref) {
-  const { st, px: p } = S, d = p.d[i], c = p.c[i], r = { s: st.s, reg: st.reg, sec: st.sec, fin: st.fin ? 1 : 0, p: c, pd: d, ...returns(p, i) };
+  const { st, px: p } = S, d = p.d[i], c = p.c[i], r = { s: st.s, reg: st.reg, sec: st.sec, fin: st.fin ? 1 : 0, mo: multiplesOnly(st.ind || "") ? 1 : 0, p: c, pd: d, ...returns(p, i) };
   const y0 = Math.max(0, idxAt(p.d, addMonths(d, -12)) + 1), full = p.d[0] <= addDays(addMonths(d, -12), 5);
   if (full) { let hi = -1, lo = 1e99, ch = -1, cl = 1e99; for (let k = y0; k <= i; k++) { hi = Math.max(hi, p.h[k]); lo = Math.min(lo, p.l[k]); if (k < i) { ch = Math.max(ch, p.c[k]); cl = Math.min(cl, p.c[k]); } }
     Object.assign(r, { hi, lo, dh: (c / hi - 1) * 100, dl: (c / lo - 1) * 100, nh: c > ch ? 1 : 0, nl: c < cl ? 1 : 0 }); }
@@ -147,7 +150,7 @@ export function rowAt(S, i, latest, ref) {
     if (st.fin) r.fcf = null;
     r.eq = m(B?.eq); r.mcl = v.mc ?? null; r.ev = v.ev ?? null; const u = S.maj && S.usd(S.maj, d); r.mc = ok(v.mc) && ok(u) ? (v.mc * u) / 1e9 : null;
     r.gm = st.fin ? null : pct(L.gp, L.rev); r.om = st.fin ? null : pct(L.ebit, L.rev); r.nm = pct(L.ni, L.rev); r.fm = st.fin ? null : pct(L.fcf, L.rev);
-    r.rg = P && P.rev > 0 && ok(C.rev) ? (C.rev / P.rev - 1) * 100 : null; r.eg = P && P.eps > 0 && ok(C.eps) ? (C.eps / P.eps - 1) * 100 : P && !ok(C.eps) && P.ni > 0 && ok(C.ni) ? (C.ni / P.ni - 1) * 100 : null; r.yd = z.yoyD;
+    r.rg = P && P.rev > 0 && ok(C.rev) ? (C.rev / P.rev - 1) * 100 : null; if (!ok(r.rg) && a.length > 1 && a.at(-2).rev > 0 && ok(a.at(-1).rev) && daysBetween(a.at(-2).d, a.at(-1).d) < 380) { r.rg = (a.at(-1).rev / a.at(-2).rev - 1) * 100; z.yoyD = a.at(-1).d; } r.eg = P && P.eps > 0 && ok(C.eps) ? (C.eps / P.eps - 1) * 100 : P && !ok(C.eps) && P.ni > 0 && ok(C.ni) ? (C.ni / P.ni - 1) * 100 : null; r.yd = z.yoyD;
     const om0 = P && !st.fin ? pct(P.ebit, P.rev) : null, om1 = st.fin ? null : pct(C.ebit, C.rev); r.omd = ok(om0) && ok(om1) ? om1 - om0 : null;
     const ea = a.map((q) => ({ ...q, eps: ok(q.eps) ? q.eps : div(q.ni, q.sh) }));
     r.r3 = cagr(a, "rev", 3); r.r5 = cagr(a, "rev", 5); r.e3 = cagr(ea, "eps", 3); r.e5 = cagr(ea, "eps", 5); r.f5 = st.fin ? null : cagr(a, "fcf", 5);
@@ -162,15 +165,31 @@ export function rowAt(S, i, latest, ref) {
       r.z = zs && zs.every(ok) ? zs.reduce((s, t) => s + t, 0) : null; r.pay = L.fcf > 0 ? pct(L.divp, L.fcf) : null;
       const fs = fscore(a); r.fsc = fs.s; r.fscn = fs.n; if (latest) S.fs = fs;
     }
+    // inputs for the best-fit intrinsic value: normal levels from up to five annual reports
+    const yrs = a.slice(-5), avg = (f, min) => { const x = yrs.map(f).filter(ok); return x.length >= min ? mean(x) : null; }, tr = (q) => (q.pti > 0 && ok(q.tax) ? Math.min(0.35, Math.max(0, q.tax / q.pti)) : 0.21);
+    const fcff = (q) => (ok(q.fcf) && q.rev > 0 ? ((q.fcf + (ok(q.int) ? q.int * (1 - tr(q)) : 0)) / q.rev) * 100 : null);
+    r.tx = tr(L) * 100; r.db = m(B?.debt); r.it = m(L.int); r.dps = null;
+    r.um = st.fin ? null : fcff(L); r.uma = st.fin ? null : avg(fcff, 3); r.oma = st.fin ? null : avg((q) => (q.rev > 0 ? pct(q.ebit, q.rev) : null), 3); r.ema = st.fin ? null : avg((q) => (q.rev > 0 && ok(q.ebit) && ok(q.da) ? ((q.ebit + q.da) / q.rev) * 100 : null), 3); r.roea = avg((q) => (q.eq > 0 ? pct(q.ni, q.eq) : null), 3);
+    r.ret = L.ni > 0 ? Math.max(0, Math.min(1, 1 - ((L.divp || 0) + Math.max(0, (L.buyb || 0) - (L.iss || 0))) / L.ni)) * 100 : null;
     r.shy = v.mc && ok(k) && (ok(L.divp) || ok(L.buyb)) ? ((((L.divp || 0) + (L.buyb || 0) - (L.iss || 0)) * k) / v.mc) * 100 : null;
   }
   const t = ttmDiv(S, d); r.dy = ok(t) && t / c < 0.25 ? (t / c) * 100 : null;
+  r.dps = ok(t) ? t : null; if (ref.rf) r.rf = ref.rf(d);
   const h = S.mult.filter((q) => q.d <= d); // own-history percentile needs at least 24 month-ends
-  for (const q of ["pe", "evs", "evx", "pb", "pfcf", "dy"]) { const g = h.map((w) => w[q]).filter(ok); r["h" + q] = g.length >= 24 ? pctRank(r[q], g) : null; if (latest) { r["m" + q] = g.length >= 24 ? median(g) : null; r["n" + q] = g.length; } }
+  for (const q of ["pe", "evs", "evx", "pb", "pfcf", "dy"]) { const g = h.map((w) => w[q]).filter(ok); r["h" + q] = g.length >= 24 ? pctRank(r[q], g) : null; r["m" + q] = g.length >= 24 ? median(g) : null; if (latest) { r["n" + q] = g.length; } }
   const o = S.own; if (o && (latest || o.sid <= d)) if (latest) Object.assign(r, { si: o.si, dtc: o.dtc, sid: o.sid, ins: o.ins, ibs: o.ibs, iss: o.iss, ibn: o.ibn, isn: o.isn, buyers: o.buyers, sellers: o.sellers, inst: o.inst, instc: o.instc, instd: o.instd, ned: o.ned, nede: o.nede, od: o.fetched_at?.slice(0, 10) });
   return r;
 }
-export function sectorRanks(rows) { // percentile inside the stock's sector, over the whole universe
+// EV/Sales only means something next to companies with similar growth and margins: median of the ten closest, from any sector where the ratio is used.
+function salesPeers(rows) {
+  const lim = (x, a, b) => Math.max(a, Math.min(b, x)), P = rows.filter((r) => !r.fin && !r.mo && !["Real Estate", "Utilities", "Energy", "Materials"].includes(r.sec) && ok(r.evs) && ok(r.rg) && ok(r.om));
+  const xy = (r) => [lim(r.rg, -20, 60) / 10, lim(r.om, -40, 50) / 12, lim(ok(r.gm) ? r.gm : 45, 0, 90) / 25]; for (const r of P) r._x = xy(r);
+  for (const r of rows) { r.pevs = null; if (P.length < 40 || r.fin || !ok(r.rg) || !ok(r.om)) continue; const x = r._x || xy(r);
+    r.pevs = median(P.filter((q) => q !== r && q.s.slice(0, 3) + q.sec !== r.s.slice(0, 3) + r.sec).map((q) => [q._x.reduce((s, v, i) => s + (v - x[i]) ** 2, 0), q.evs]).sort((a, b) => a[0] - b[0]).slice(0, 10).map((q) => q[1])); }
+  for (const r of P) delete r._x;
+}
+export function sectorRanks(rows) {
+  salesPeers(rows); // percentile inside the stock's sector, over the whole universe
   const by = {}; for (const r of rows) (by[r.sec] ||= []).push(r);
   for (const g of Object.values(by)) for (const k of ["pe", "evs", "evx", "pb", "pfcf", "dy"]) { const a = g.map((r) => r[k]).filter(ok), m = median(a); for (const r of g) { r["s" + k] = a.length >= 5 ? pctRank(r[k], a) : null; r["q" + k] = a.length >= 5 ? m : null; } }
 }
