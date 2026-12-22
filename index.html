@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Global Equities Command Centre</title>
+<meta name="claude:search" content="A dark, dense equity market dashboard. It shows index closes, market breadth, a stock heatmap, sector and regional performance, a stock screener, factor rankings and a stock analysis tab with DCF, technicals, quality checks and an editable rules-based signal. Every figure carries its date.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="side"><a class="brand" href="#command">Global Equities<small>Command Centre</small></a><nav id="nav" aria-label="Pages"></nav></aside>
+<div id="shell">
+<header><button id="menu" aria-label="Open the menu" aria-expanded="false">Menu</button><b id="pt0">Command centre</b><span id="asof" class="mut"></span><form id="find" role="search"><input id="q" list="names" placeholder="Ticker or company" aria-label="Find a stock" autocomplete="off"><button>Analyse</button></form></header>
+<datalist id="names"></datalist>
+<div id="notice"></div>
+<main id="view"><p class="mut pad">Loading market data…</p></main>
+<footer id="foot" class="mut"></footer>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<noscript>This dashboard needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

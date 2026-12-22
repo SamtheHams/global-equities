@@ -1,0 +1,13 @@
+{
+  "name": "global-equities",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "verify": "node scripts/verify.mjs",
+    "build": "node scripts/build-site.mjs",
+    "check": "node scripts/check-site.mjs"
+  },
+  "dependencies": { "yahoo-finance2": "3.15.4" }
+}
