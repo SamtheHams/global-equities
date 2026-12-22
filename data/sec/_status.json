@@ -1,0 +1,9 @@
+{
+ "fetched_at": "2026-12-22T17:44:29.698Z",
+ "ok": 500,
+ "errors": {
+  "XOM": "no usable US-GAAP facts",
+  "HONA": "no usable US-GAAP facts",
+  "VYLR": "no usable US-GAAP facts"
+ }
+}
