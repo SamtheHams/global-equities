@@ -1,8 +1,569 @@
 {
- "generated_at": "2026-12-23T02:53:13.821Z",
- "scope": "all",
+ "generated_at": "2026-12-23T21:54:30.035Z",
+ "scope": "europe",
  "source": "Yahoo Finance via yahoo-finance2",
  "prices": {
+  "^STOXX50E": {
+   "rows": 542,
+   "last": "2026-12-23",
+   "ccy": null
+  },
+  "^FTSE": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "GBP"
+  },
+  "^GDAXI": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "^FCHI": {
+   "rows": 553,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "^SSMI": {
+   "rows": 542,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "^N225": {
+   "rows": 527,
+   "last": "2026-12-23",
+   "ccy": "JPY"
+  },
+  "^HSI": {
+   "rows": 535,
+   "last": "2026-12-23",
+   "ccy": "HKD"
+  },
+  "^STI": {
+   "rows": 545,
+   "last": "2026-12-23",
+   "ccy": "SGD"
+  },
+  "^TNX": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "USD"
+  },
+  "DX-Y.NYB": {
+   "rows": 545,
+   "last": "2026-12-23",
+   "ccy": "USD",
+   "asof": "2026-12-23T21:44:31.000Z"
+  },
+  "EURUSD=X": {
+   "rows": 561,
+   "last": "2026-12-23",
+   "ccy": "USD",
+   "asof": "2026-12-23T21:54:11.000Z"
+  },
+  "JPY=X": {
+   "rows": 561,
+   "last": "2026-12-23",
+   "ccy": "JPY",
+   "asof": "2026-12-23T21:54:31.000Z"
+  },
+  "GC=F": {
+   "rows": 546,
+   "last": "2026-12-23",
+   "ccy": "USD",
+   "asof": "2026-12-23T21:44:22.000Z"
+  },
+  "BZ=F": {
+   "rows": 546,
+   "last": "2026-12-23",
+   "ccy": "USD",
+   "asof": "2026-12-23T21:43:50.000Z"
+  },
+  "CL=F": {
+   "rows": 546,
+   "last": "2026-12-23",
+   "ccy": "USD",
+   "asof": "2026-12-23T21:43:59.000Z"
+  },
+  "BTC-USD": {
+   "rows": 792,
+   "last": "2026-12-23",
+   "ccy": "USD",
+   "asof": "2026-12-23T21:54:30.000Z"
+  },
+  "GBPUSD=X": {
+   "rows": 561,
+   "last": "2026-12-23",
+   "ccy": "USD",
+   "asof": "2026-12-23T21:54:11.000Z"
+  },
+  "CHF=X": {
+   "rows": 561,
+   "last": "2026-12-23",
+   "ccy": "CHF",
+   "asof": "2026-12-23T21:54:35.000Z"
+  },
+  "HKD=X": {
+   "rows": 561,
+   "last": "2026-12-23",
+   "ccy": "HKD",
+   "asof": "2026-12-23T21:54:35.000Z"
+  },
+  "SGD=X": {
+   "rows": 561,
+   "last": "2026-12-23",
+   "ccy": "SGD",
+   "asof": "2026-12-23T21:54:35.000Z"
+  },
+  "ADS.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "ADYEN.AS": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "AD.AS": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "AI.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "AIR.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "ALV.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "ABI.BR": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "ARGX.BR": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "ASML.AS": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "CS.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "BAS.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "BAYN.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "BBVA.MC": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "SAN.MC": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "BMW.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "BNP.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "BN.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "DBK.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "DB1.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "DHL.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "DTE.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "ENEL.MI": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "ENGI.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "ENI.MI": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "EL.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "RACE.MI": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "RMS.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "IBE.MC": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "ITX.MC": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "IFX.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "INGA.AS": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "ISP.MI": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "OR.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "MC.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "MBG.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "MUV2.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "NOKIA.HE": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "NDA-FI.HE": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "PRX.AS": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "RHM.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "SAF.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "SGO.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "SAN.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "SAP.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "SU.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "SIE.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "ENR.DE": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "TTE.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "DG.PA": {
+   "rows": 554,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "UCG.MI": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "EUR"
+  },
+  "AZN.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "HSBA.L": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "SHEL.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "ULVR.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "RR.L": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "BATS.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "GSK.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "BP.L": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "REL.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "RIO.L": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "NG.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "LSEG.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "DGE.L": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "BARC.L": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "LLOY.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "NWG.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "STAN.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "CPG.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "USD"
+  },
+  "BA.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "GLEN.L": {
+   "rows": 548,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "AAL.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "RKT.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "EXPN.L": {
+   "rows": 549,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "HLN.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "TSCO.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "PRU.L": {
+   "rows": 550,
+   "last": "2026-12-23",
+   "ccy": "GBp"
+  },
+  "NOVN.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "ROP.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "NESN.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "ABBN.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "UBSG.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "CFR.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "ZURN.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "HOLN.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "SREN.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "LONN.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "SCMN.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "GIVN.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "ALC.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
+  "SIKA.SW": {
+   "rows": 543,
+   "last": "2026-12-23",
+   "ccy": "CHF"
+  },
   "^GSPC": {
    "rows": 543,
    "last": "2026-12-22",
@@ -27,117 +588,6 @@
    "rows": 546,
    "last": "2026-12-22",
    "ccy": "USD"
-  },
-  "^STOXX50E": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": null
-  },
-  "^FTSE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBP"
-  },
-  "^GDAXI": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "^FCHI": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "^SSMI": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "^N225": {
-   "rows": 526,
-   "last": "2026-12-21",
-   "ccy": "JPY"
-  },
-  "^HSI": {
-   "rows": 534,
-   "last": "2026-12-21",
-   "ccy": "HKD"
-  },
-  "^STI": {
-   "rows": 544,
-   "last": "2026-12-21",
-   "ccy": "SGD"
-  },
-  "^TNX": {
-   "rows": 543,
-   "last": "2026-12-22",
-   "ccy": "USD"
-  },
-  "DX-Y.NYB": {
-   "rows": 545,
-   "last": "2026-12-22",
-   "ccy": "USD",
-   "asof": "2026-12-23T02:43:17.000Z"
-  },
-  "EURUSD=X": {
-   "rows": 561,
-   "last": "2026-12-23",
-   "ccy": "USD",
-   "asof": "2026-12-23T02:53:08.000Z"
-  },
-  "JPY=X": {
-   "rows": 561,
-   "last": "2026-12-23",
-   "ccy": "JPY",
-   "asof": "2026-12-23T02:53:16.000Z"
-  },
-  "GC=F": {
-   "rows": 545,
-   "last": "2026-12-22",
-   "ccy": "USD",
-   "asof": "2026-12-23T02:43:15.000Z"
-  },
-  "BZ=F": {
-   "rows": 545,
-   "last": "2026-12-22",
-   "ccy": "USD",
-   "asof": "2026-12-23T02:42:44.000Z"
-  },
-  "CL=F": {
-   "rows": 545,
-   "last": "2026-12-22",
-   "ccy": "USD",
-   "asof": "2026-12-23T02:42:44.000Z"
-  },
-  "BTC-USD": {
-   "rows": 791,
-   "last": "2026-12-23",
-   "ccy": "USD",
-   "asof": "2026-12-23T02:53:15.000Z"
-  },
-  "GBPUSD=X": {
-   "rows": 561,
-   "last": "2026-12-23",
-   "ccy": "USD",
-   "asof": "2026-12-23T02:53:08.000Z"
-  },
-  "CHF=X": {
-   "rows": 561,
-   "last": "2026-12-23",
-   "ccy": "CHF",
-   "asof": "2026-12-23T02:53:21.000Z"
-  },
-  "HKD=X": {
-   "rows": 561,
-   "last": "2026-12-23",
-   "ccy": "HKD",
-   "asof": "2026-12-23T02:53:21.000Z"
-  },
-  "SGD=X": {
-   "rows": 561,
-   "last": "2026-12-23",
-   "ccy": "SGD",
-   "asof": "2026-12-23T02:53:21.000Z"
   },
   "XLK": {
    "rows": 543,
@@ -2723,456 +3173,6 @@
    "rows": 543,
    "last": "2026-12-22",
    "ccy": "USD"
-  },
-  "ADS.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "ADYEN.AS": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "AD.AS": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "AI.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "AIR.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "ALV.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "ABI.BR": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "ARGX.BR": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "ASML.AS": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "CS.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "BAS.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "BAYN.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "BBVA.MC": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "SAN.MC": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "BMW.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "BNP.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "BN.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "DBK.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "DB1.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "DHL.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "DTE.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "ENEL.MI": {
-   "rows": 548,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "ENGI.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "ENI.MI": {
-   "rows": 548,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "EL.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "RACE.MI": {
-   "rows": 548,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "RMS.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "IBE.MC": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "ITX.MC": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "IFX.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "INGA.AS": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "ISP.MI": {
-   "rows": 548,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "OR.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "MC.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "MBG.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "MUV2.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "NOKIA.HE": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "NDA-FI.HE": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "PRX.AS": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "RHM.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "SAF.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "SGO.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "SAN.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "SAP.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "SU.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "SIE.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "ENR.DE": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "TTE.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "DG.PA": {
-   "rows": 553,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "UCG.MI": {
-   "rows": 548,
-   "last": "2026-12-22",
-   "ccy": "EUR"
-  },
-  "AZN.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "HSBA.L": {
-   "rows": 548,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "SHEL.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "ULVR.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "RR.L": {
-   "rows": 548,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "BATS.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "GSK.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "BP.L": {
-   "rows": 548,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "REL.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "RIO.L": {
-   "rows": 548,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "NG.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "LSEG.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "DGE.L": {
-   "rows": 548,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "BARC.L": {
-   "rows": 548,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "LLOY.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "NWG.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "STAN.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "CPG.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "USD"
-  },
-  "BA.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "GLEN.L": {
-   "rows": 547,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "AAL.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "RKT.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "EXPN.L": {
-   "rows": 548,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "HLN.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "TSCO.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "PRU.L": {
-   "rows": 549,
-   "last": "2026-12-22",
-   "ccy": "GBp"
-  },
-  "NOVN.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "ROP.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "NESN.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "ABBN.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "UBSG.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "CFR.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "ZURN.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "HOLN.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "SREN.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "LONN.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "SCMN.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "GIVN.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "ALC.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
-  },
-  "SIKA.SW": {
-   "rows": 542,
-   "last": "2026-12-22",
-   "ccy": "CHF"
   },
   "ROG.SW": {
    "error": "No data found, symbol may be delisted"
@@ -10305,10 +10305,10 @@
  },
  "notes": [],
  "totals": {
-  "symbols": 632,
+  "symbols": 110,
   "price_failures": 0,
   "fundamentals_due": 0,
   "fundamentals_refreshed": 0,
-  "minutes": 4.2
+  "minutes": 0.7
  }
 }
