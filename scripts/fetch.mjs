@@ -68,10 +68,10 @@ export async function run(yf, { scope, force, minutes, pause, now, refreshList }
     ...(scope === "europe" ? [] : ETFS.map((x) => x[0])), ...all.filter((x) => scope !== "europe" || euro(x)).map((x) => x.s)];
 
   /* 1. daily prices */
-  const from = addMonths(iso(now), -26); let fail = 0;
+  const from = addMonths(iso(now), -26), fxFrom = addMonths(iso(now), -63); let fail = 0; // currencies go back further, to convert older statements
   for (const s of list) {
     try {
-      const r = await retry(() => yf.chart(s, { period1: from, interval: "1d" }, OPT[1]));
+      const r = await retry(() => yf.chart(s, { period1: /=X$/.test(s) ? fxFrom : from, interval: "1d" }, OPT[1]));
       const { rows, asof } = cleanBars(r, now, clock.has(s));
       if (!rows.length) throw new Error("no closes returned");
       fs.writeFileSync(`data/px/${safe(s)}.csv`, "date,open,high,low,close,adjclose,volume\n" + rows.map((x) => x.join(",")).join("\n") + "\n");

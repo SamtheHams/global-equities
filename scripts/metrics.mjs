@@ -174,7 +174,8 @@ export function rowAt(S, i, latest, ref) {
     r.shy = v.mc && ok(k) && (ok(L.divp) || ok(L.buyb)) ? ((((L.divp || 0) + (L.buyb || 0) - (L.iss || 0)) * k) / v.mc) * 100 : null;
   }
   const t = ttmDiv(S, d); r.dy = ok(t) && t / c < 0.25 ? (t / c) * 100 : null;
-  r.dps = ok(t) ? t : null; if (ref.rf) r.rf = ref.rf(d);
+  if (r.dy != null && t > 0 && z?.L?.divp > 0 && ok(v.k) && v.sh > 0) { const q = ((t / S.mu) * v.sh) / (z.L.divp * v.k); if (q > 2.8 || q < 0.3) r.dy = null; } // dividends listed in another currency or share class
+  r.dps = ok(t) && r.dy != null ? t : null; if (ref.rf) r.rf = ref.rf(d);
   const h = S.mult.filter((q) => q.d <= d); // own-history percentile needs at least 24 month-ends
   for (const q of ["pe", "evs", "evx", "pb", "pfcf", "dy"]) { const g = h.map((w) => w[q]).filter(ok); r["h" + q] = g.length >= 24 ? pctRank(r[q], g) : null; r["m" + q] = g.length >= 24 ? median(g) : null; if (latest) { r["n" + q] = g.length; } }
   const o = S.own; if (o && (latest || o.sid <= d)) if (latest) Object.assign(r, { si: o.si, dtc: o.dtc, sid: o.sid, ins: o.ins, ibs: o.ibs, iss: o.iss, ibn: o.ibn, isn: o.isn, buyers: o.buyers, sellers: o.sellers, inst: o.inst, instc: o.instc, instd: o.instd, ned: o.ned, nede: o.nede, od: o.fetched_at?.slice(0, 10) });
