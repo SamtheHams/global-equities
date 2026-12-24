@@ -23,6 +23,7 @@ export function cleanBars(r, now, roundTheClock) {
     const p = m.regularMarketPrice; by.set(md, { open: null, high: m.regularMarketDayHigh, low: m.regularMarketDayLow, close: p, adjclose: p, volume: m.regularMarketVolume }); ds.push(md);
   }
   const rows = ds.map((d) => { const q = by.get(d); return [d, sig(q.open) ?? "", sig(q.high) ?? "", sig(q.low) ?? "", sig(q.close), sig(q.adjclose) ?? sig(q.close), num(q.volume) ?? ""]; });
+  const n = rows.length; if (!roundTheClock && n > 1 && !rows[n - 1][6] && rows[n - 1][4] === rows[n - 2][4]) rows.pop(); // a placeholder: no volume and the previous close repeated
   return { rows, asof: roundTheClock && mt ? mt.toISOString() : null };
 }
 
@@ -62,6 +63,7 @@ export async function run(yf, { scope, force, minutes, pause, now, refreshList }
     } catch (e) { S.notes.push(`S&P 500 list not refreshed, using the stored one: ${E(e)}`); }
   }
   readSp500();
+  const known = new Set([...INDICES, ...MACRO, ...ETFS, ...stocks().map((x) => [x.s])].map((x) => x[0]).concat(FX)); // retired symbols leave the status list
   const all = stocks(), euro = (x) => x.reg !== "US";
   const clock = new Set([...MACRO.map((x) => x[0]), ...FX].filter((s) => s !== "^TNX"));
   const list = [...INDICES.filter((x) => scope !== "europe" || x[2] !== "US").map((x) => x[0]), ...MACRO.map((x) => x[0]), ...FX,
@@ -79,7 +81,7 @@ export async function run(yf, { scope, force, minutes, pause, now, refreshList }
     } catch (e) { fail++; S.prices[s] = { ...(old.prices?.[s] || {}), error: E(e) }; console.log(`FAIL price ${s}: ${E(e)}`); }
     await sleep(pause);
   }
-  for (const [s, v] of Object.entries(old.prices || {})) if (!S.prices[s]) S.prices[s] = v; // symbols outside this run keep their last status
+  for (const [s, v] of Object.entries(old.prices || {})) if (!S.prices[s] && known.has(s)) S.prices[s] = v; // symbols outside this run keep their last status
   console.log(`prices: ${list.length - fail} ok, ${fail} failed`);
 
   /* 2. weekly items, oldest first, inside a time budget; whatever is left is done in the next run */
@@ -129,7 +131,7 @@ export async function run(yf, { scope, force, minutes, pause, now, refreshList }
       streak = 0; done++;
     } else { streak++; S.fundamentals[s] = { error: err[0] || "nothing returned" }; console.log(`FAIL fundamentals ${s}: ${err[0]}`); }
   }
-  for (const k of ["monthly", "fundamentals", "ownership"]) for (const [s, v] of Object.entries(old[k] || {})) if (!S[k][s]) S[k][s] = v;
+  for (const k of ["monthly", "fundamentals", "ownership"]) for (const [s, v] of Object.entries(old[k] || {})) if (!S[k][s] && known.has(s)) S[k][s] = v;
   S.totals = { symbols: list.length, price_failures: fail, fundamentals_due: todo.length, fundamentals_refreshed: done, minutes: +((Date.now() - +now) / 6e4).toFixed(1) };
   writeJson("data/_summary.json", S, true);
   console.log("summary", JSON.stringify(S.totals), S.notes.join(" | "));

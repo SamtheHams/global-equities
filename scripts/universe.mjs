@@ -19,14 +19,13 @@ export const INDICES = [
   ["^STI", "Straits Times", "Asia", "SGD", "SGD=X", false],
   // the ones below appear on the Europe and global page, not on the Command centre
   ["^STOXX", "STOXX Europe 600", "Europe", "EUR", "EURUSD=X", true, 1],
-  ["000300.SS", "CSI 300 (China)", "Asia", "CNY", "CNY=X", false, 1],
+  ["000001.SS", "Shanghai Composite", "Asia", "CNY", "CNY=X", false, 1],
   ["^TWII", "TAIEX (Taiwan)", "Asia", "TWD", "TWD=X", false, 1],
   ["^KS11", "KOSPI (Korea)", "Asia", "KRW", "KRW=X", false, 1],
   ["^NSEI", "Nifty 50 (India)", "Asia", "INR", "INR=X", false, 1],
   ["^AXJO", "ASX 200 (Australia)", "Asia", "AUD", "AUDUSD=X", true, 1],
   ["^GSPTSE", "S&P/TSX (Canada)", "Other", "CAD", "CAD=X", false, 1],
   ["^BVSP", "Bovespa (Brazil)", "Other", "BRL", "BRL=X", false, 1],
-  ["^TASI.SR", "Tadawul (Saudi Arabia)", "Other", "SAR", "SAR=X", false, 1],
 ];
 // Trade around the clock (or nearly): the last bar is "latest price", not an exchange close.
 export const MACRO = [
@@ -412,7 +411,9 @@ STMMI.MI|STMicroelectronics|EZ|Information Technology|Semiconductors
 G.MI|Generali|EZ|Financials|Multi-line Insurance`;
 export const REGIONS = { US: ["US"], EU: ["EZ", "UK", "CH", "ND"], AS: ["JP", "HK", "CN", "TW", "KR", "IN", "SG", "AU"], OT: ["CA", "BR", "SA"] };
 
-export const HOME_INDEX = { EZ: "^STOXX50E", UK: "^FTSE", CH: "^SSMI", ND: "^STOXX", HK: "^HSI", TW: "^TWII", JP: "^N225", KR: "^KS11", CN: "000300.SS", IN: "^NSEI", SG: "^STI", AU: "^AXJO", CA: "^GSPTSE", BR: "^BVSP", SA: "^TASI.SR" };
+export const HOME_INDEX = { EZ: "^STOXX50E", UK: "^FTSE", CH: "^SSMI", ND: "^STOXX", HK: "^HSI", TW: "^TWII", JP: "^N225", KR: "^KS11", CN: "000001.SS", IN: "^NSEI", SG: "^STI", AU: "^AXJO", CA: "^GSPTSE", BR: "^BVSP" };
+// The currency the stored accounts are really in, where Yahoo's label is wrong or missing (checked against each company's reported revenue).
+export const STATEMENT_CCY = { "HCLTECH.NS": "INR", "PETR4.SA": "USD", "VALE3.SA": "USD", "MQG.AX": "AUD" };
 // Balance-sheet businesses, for which EV, EBITDA, FCF, Altman Z and ROIC are not meaningful.
 export const isFin = (sector, ind) => sector === "Financials" && /bank|insur|consumer finance|mortgage|asset management|brokerage|capital markets|multi-sector/i.test(ind) && !/insurance brokers/i.test(ind);
 

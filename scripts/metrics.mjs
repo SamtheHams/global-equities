@@ -1,7 +1,7 @@
 // Turns stored prices and reported statements into one row of metrics per stock, for ANY date.
 // The live table, the daily snapshot and the 12-month backtest all call rowAt(), so they share one definition.
 import { ok, smaSeries, rsiSeries, macdSeries, lastCross, pctRank, median, mean, sd } from "../site-src/engine.js";
-import { multiplesOnly } from "./universe.mjs";
+import { multiplesOnly, STATEMENT_CCY } from "./universe.mjs";
 import { addDays, addMonths, daysBetween } from "./lib.mjs";
 
 const div = (a, b) => (ok(a) && ok(b) && b !== 0 ? a / b : null);
@@ -30,7 +30,16 @@ export function vetSec(Y, X) {
   });
   return { ...X, q, a };
 }
+// Yahoo's yearly sales are sometimes on another basis than its quarters (Novo Nordisk: before US rebates). The quarters match what the
+// company reports, so where the two differ by 40% or more the yearly lines are dropped and show as NA.
+export function vetYahoo(Y) {
+  const w = (Y?.q || []).slice(-4), t = Y?.t; if (!t || w.length < 4 || w[3].d !== t.d || !ok(t.rev) || !w.every((p) => ok(p.rev)) || w.some((p, i) => i && (daysBetween(w[i - 1].d, p.d) < 75 || daysBetween(w[i - 1].d, p.d) > 105))) return Y;
+  const x = t.rev / w.reduce((s, p) => s + p.rev, 0); if (x > 0.7 && x < 1.4) return Y;
+  const cut = (p) => { const o = { ...p }; for (const k of ["rev", "gp", "ebit", "ebitda"]) delete o[k]; return o; };
+  return { ...Y, a: (Y.a || []).map(cut), t: cut(t) };
+}
 export function mergeFin(Y, X) {
+  Y = vetYahoo(Y);
   X = vetSec(Y, X);
   const join = (y = [], x = []) => {
     const out = (x || []).map((p) => ({ ...p }));
@@ -59,6 +68,7 @@ export function finAt(F, date, latest) {
   if (!c.length) return null;
   const L = { ...c[0] }; for (const o of c.slice(1)) fill(L, o);
   for (const [k, f] of [["ebitda", () => L.ebit + L.da], ["fcf", () => L.cfo - L.capex]]) if (!ok(L[k])) { const v = f(); if (ok(v)) L[k] = v; }
+  { const s = [...q, ...a].filter((p) => ok(p.sh) && p.sh > 0 && Math.abs(daysBetween(p.d, L.d)) <= 400).sort((x, y) => (x.d < y.d ? -1 : 1)).at(-1); L.shl = s?.sh ?? null; } // last reported share count, used only when there is no current one
   let P = null; // the twelve months before that
   if (lq && near(lq.d, L.d)) P = ltmFromQ(q, q.length - 5);
   if (!P && la && near(la.d, L.d)) P = a.at(-2) || null;
@@ -87,7 +97,7 @@ export function fscore(a) {
 export function prepare(st, px, fund, sec, mo, own, usd) {
   const S = { st, px, own, mo, fund, sec, usd };
   S.F = fund || sec ? mergeFin(fund, sec) : null;
-  S.ccy = fund?.ccy || (st.reg === "US" ? "USD" : null); S.fc = fund?.fc || (st.reg === "US" ? "USD" : null);
+  S.ccy = fund?.ccy || (st.reg === "US" ? "USD" : null); S.fc = STATEMENT_CCY[st.s] || fund?.fc || (st.reg === "US" ? "USD" : null);
   S.mu = /^(GBp|GBX)$/.test(S.ccy || "") ? 100 : 1; S.maj = S.mu === 100 ? "GBP" : S.ccy;
   if (px) { S.s50 = smaSeries(px.c, 50); S.s200 = smaSeries(px.c, 200); S.rsi = rsiSeries(px.c); S.macd = macdSeries(px.c); }
   S.mult = multiples(S);
@@ -98,7 +108,7 @@ const fx = (S, date) => { if (!S.fc || !S.maj) return null; if (S.fc === S.maj) 
 function valueAt(S, price, date, latest) { // multiples from a price and what was reported by then
   const z = S.F && finAt(S.F, date, latest), k = z && fx(S, date); if (!z || !ok(k)) return { z };
   const { L, B } = z, now = S.fund?.sh || null, hist = L.sh;
-  const sh = latest && now ? now : ok(hist) && (!now || (hist / now > 0.4 && hist / now < 2.5)) ? hist : now;
+  const sh = latest && now ? now : ok(hist) && (!now || (hist / now > 0.4 && hist / now < 2.5)) ? hist : now ?? L.shl;
   if (!ok(sh) || sh <= 0) return { z };
   const pm = price / S.mu, mc = pm * sh, c = (v) => (ok(v) ? v * k : null);
   let eps = L.eps; const e2 = div(L.ni, ok(hist) && Math.abs(hist / sh - 1) < 0.25 ? hist : sh);
